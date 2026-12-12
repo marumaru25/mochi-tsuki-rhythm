@@ -6,7 +6,7 @@
 <title>餅つきリズム</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { background:#FFF3EC; }
+  html,body { background:#FFF3EC; touch-action:manipulation; }
   body { font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif; color:#3A2E2A; font-size:16px; min-height:100vh; display:flex; justify-content:center; }
   #app { width:375px; max-width:100vw; padding:14px 14px 24px; }
   h1 { font-size:26px; letter-spacing:.06em; }
@@ -38,7 +38,7 @@
   #handWrap.in { right:-16px; }
   #handImg { width:228px; display:block; filter:drop-shadow(0 3px 3px rgba(90,60,30,.2)); }
   #handLabel { margin-top:-16px; margin-left:18px; display:inline-block; font-size:16px; font-weight:700; color:#B03030; background:#FFFFFF; border:2px solid #F2A3A3; border-radius:999px; padding:1px 10px; }
-  #tapBtn { margin-top:14px; width:100%; min-height:64px; border:none; border-radius:999px; background:#E85D5D; color:#FFFFFF; font-size:22px; font-weight:700; font-family:inherit; letter-spacing:.08em; cursor:pointer; box-shadow:0 4px 0 #C74343; }
+  #tapBtn { touch-action:manipulation; margin-top:14px; width:100%; min-height:64px; border:none; border-radius:999px; background:#E85D5D; color:#FFFFFF; font-size:22px; font-weight:700; font-family:inherit; letter-spacing:.08em; cursor:pointer; box-shadow:0 4px 0 #C74343; }
   #tapBtn:active { transform:translateY(3px); box-shadow:0 1px 0 #C74343; }
   #tapBtn:disabled { background:#D8C7C0; box-shadow:0 4px 0 #BFAEA6; }
   #mainBtn { margin-top:12px; width:100%; min-height:54px; border-radius:999px; background:#FFFFFF; color:#E85D5D; border:2px solid #E85D5D; font-size:19px; font-weight:700; font-family:inherit; cursor:pointer; }
@@ -295,7 +295,16 @@
   document.getElementById('howtoClose').addEventListener('click', function(){ howtoOverlay.classList.remove('open'); });
   howtoOverlay.addEventListener('click', function(e){ if (e.target === howtoOverlay) howtoOverlay.classList.remove('open'); });
   mainBtn.addEventListener('click', function(){ if (playing) stop(); else start(); });
-  tapBtn.addEventListener('click', pound);
+  tapBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); pound(); });
+  // ダブルタップ拡大を防ぐ
+  document.addEventListener('dblclick', function(e){ e.preventDefault(); }, { passive:false });
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+  var lastTouchEnd = 0;
+  document.addEventListener('touchend', function(e){
+    var nowT = Date.now();
+    if (nowT - lastTouchEnd <= 350 && (e.target === stage || e.target === tapBtn || stage.contains(e.target))){ e.preventDefault(); }
+    lastTouchEnd = nowT;
+  }, { passive:false });
   stage.addEventListener('pointerdown', function(e){ if (playing){ e.preventDefault(); pound(); } });
 })();
 </script>
